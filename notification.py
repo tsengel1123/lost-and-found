@@ -1,10 +1,19 @@
+
 import sqlite3
+import os
 
-# Connect to database
+
+# Database file location
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "chat.db")
+
+
+# 1. Connect to database
 def get_connection():
-    return sqlite3.connect("chat.db")
+    return sqlite3.connect(DB_PATH)
 
-# Create notifications table
+
+# 2. Create notifications table
 def create_notification_table():
     conn = get_connection()
     cursor = conn.cursor()
@@ -22,7 +31,8 @@ def create_notification_table():
     conn.commit()
     conn.close()
 
-# Create a new notification
+
+# 3. Create a new notification
 def create_notification(user_id, message):
 
     if not message or not message.strip():
@@ -41,7 +51,8 @@ def create_notification(user_id, message):
 
     return "Notification created successfully!"
 
-# Get all notifications for a user
+
+# 4. Get all notifications for a user
 def get_notifications(user_id):
 
     conn = get_connection()
@@ -59,7 +70,8 @@ def get_notifications(user_id):
 
     return notifications
 
-# Count unread notifications
+
+# 5. Count unread notifications
 def count_unread_notifications(user_id):
 
     conn = get_connection()
@@ -76,7 +88,8 @@ def count_unread_notifications(user_id):
 
     return count
 
-# Mark notification as read
+
+# 6. Mark notification as read
 def mark_as_read(notification_id):
 
     conn = get_connection()
@@ -92,3 +105,37 @@ def mark_as_read(notification_id):
     conn.close()
 
     return "Notification marked as read!"
+
+
+# 7. Test notification functionality
+if __name__ == "__main__":
+
+    try:
+        create_notification_table()
+
+        print("Welcome to Lost Item Matcher Notifications!")
+
+        print(create_notification(
+            1,
+            "A possible match was found!"
+        ))
+
+        notifications = get_notifications(1)
+
+        print("\nMy notifications:")
+
+        for notification in notifications:
+            print(notification)
+
+        print("\nUnread notifications:")
+        print(count_unread_notifications(1))
+
+        if notifications:
+            notification_id = notifications[0][0]
+            print("\n" + mark_as_read(notification_id))
+
+        print("\nUnread notifications after reading:")
+        print(count_unread_notifications(1))
+
+    except (ValueError, sqlite3.Error) as error:
+        print("Error:", error)
