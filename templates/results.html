@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your post was saved</h2>
+<p>{{ post.type|upper }}: {{ post.category }} at {{ post.building }} on {{ post.date }}</p>
+
+{% if matches %}
+  <h4>Possible matches (score {{ threshold }}+)</h4>
+  {% for m in matches %}
+    <div class="card mb-2"><div class="card-body">
+      <strong>Score {{ "%.1f"|format(m.result.total) }} / 100</strong>
+      <div>{{ m.post.type|upper }}: {{ m.post.category }} at {{ m.post.building }} · {{ m.post.date }}</div>
+      <div>{{ m.post.details }}</div>
+      <div>Contact: {{ m.post.contact }}</div>
+    </div></div>
+  {% endfor %}
+{% else %}
+  <p>No matches yet. Check back later when more items are posted.</p>
+{% endif %}
+<a href="/" class="btn btn-outline-primary">Back to all posts</a>
+{% endblock %}
