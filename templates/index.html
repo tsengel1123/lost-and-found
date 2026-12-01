@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% for p in posts %}
+  <div class="card mb-2"><div class="card-body">
+    <span class="badge bg-{{ 'danger' if p.type == 'lost' else 'success' }}">{{ p.type|upper }}</span>
+    <strong>{{ p.category }}</strong>
+    <div class="text-muted">{{ p.building }} ({{ p.campus }}) · {{ p.date }}</div>
+    <div>{{ p.details }}</div>
+  </div></div>
+{% else %}
+  <p>No posts yet.</p>
+{% endfor %}
+{% endblock %}
