@@ -1,10 +1,19 @@
+
 import sqlite3
+import os
 
-# Connect to database
+
+# Database file location
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "chat.db")
+
+
+# 1. Connect to database
 def get_connection():
-    return sqlite3.connect("chat.db")
+    return sqlite3.connect(DB_PATH)
 
-# Create messages table
+
+# 2. Create messages table
 def create_chat_table():
     conn = get_connection()
     cursor = conn.cursor()
@@ -22,8 +31,9 @@ def create_chat_table():
 
     conn.commit()
     conn.close()
-  
-# Send a message
+
+
+# 3. Send a message
 def send_message(sender_id, receiver_id, item_id, message):
 
     if not message or not message.strip():
@@ -43,7 +53,8 @@ def send_message(sender_id, receiver_id, item_id, message):
 
     return "Message sent successfully!"
 
-# Get conversation history
+
+# 4. Get conversation history
 def get_messages(user1, user2, item_id):
 
     conn = get_connection()
@@ -65,3 +76,31 @@ def get_messages(user1, user2, item_id):
     conn.close()
 
     return messages
+
+
+# 5. Test the chat functionality
+if __name__ == "__main__":
+
+    try:
+        create_chat_table()
+
+        print("Welcome to Lost Item Matcher Chat!")
+
+        message = input("Enter your message: ")
+
+        print(send_message(
+            1,
+            2,
+            101,
+            message
+        ))
+
+        messages = get_messages(1, 2, 101)
+
+        print("\nChat history:")
+
+        for msg in messages:
+            print(msg)
+
+    except (ValueError, sqlite3.Error) as error:
+        print("Error:", error)
