@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Post an item</h2>
+<form method="post" class="col-md-6">
+
+  <label class="form-label">Did you lose it or find it?</label>
+  <select name="type" class="form-select mb-3">
+    <option value="lost">I lost something</option>
+    <option value="found">I found something</option>
+  </select>
+
+  <label class="form-label">What type of item?</label>
+  <select name="category" class="form-select mb-3">
+    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+  </select>
+
+  <label class="form-label">Location</label>
+  <select name="place" class="form-select mb-3">
+    {% for campus, buildings in places.items() %}
+      <optgroup label="{{ campus }}">
+        {% for b in buildings %}
+          <option value="{{ campus }}|{{ b }}">{{ b }}</option>
+        {% endfor %}
+      </optgroup>
+    {% endfor %}
+  </select>
+
+  <label class="form-label">Date</label>
+  <input type="date" name="date" class="form-control mb-3"
+         max="{{ today }}" value="{{ today }}" required>
+
+  <label class="form-label">Details (color, brand, marks)</label>
+  <textarea name="details" class="form-control mb-3"
+            placeholder="Example: black case, small scratch on the back"></textarea>
+
+  <button class="btn btn-success">Submit</button>
+</form>
+{% endblock %}
