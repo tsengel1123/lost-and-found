@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Sign up</h2>
+<h2>{{ t('signup_title') }}</h2>
 <form method="post" class="col-md-5">
-  <input name="name" class="form-control mb-2" placeholder="Name" required>
-  <input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
+  <input name="name" class="form-control mb-2" placeholder="{{ t('name') }}" required>
+  <input type="email" name="email" class="form-control mb-2" placeholder="{{ t('email') }}" required>
   <input type="password" name="password" class="form-control mb-2"
-         placeholder="Password (6+ characters)" required>
-  <button class="btn btn-success">Create account</button>
+         placeholder="{{ t('password_hint') }}" required>
+  <button class="btn btn-primary">{{ t('create_account') }}</button>
 </form>
 {% endblock %}
