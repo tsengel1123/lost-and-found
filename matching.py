@@ -55,11 +55,77 @@ RELATED_CATEGORIES = {
     ]
 }
 
-# Campus -> list of buildings. Replace these example names with your real ones.
+# Campus -> list of buildings (Korea University, Seoul / Anam).
+# Source: building names collected from public campus guides and the Korean
+# NamuWiki / Wikipedia campus-facility pages. They are NOT an official list:
+# compare with the official campus map and fix or add names when needed.
+#   "Main Campus"    = 인문·사회계캠퍼스 (Humanities & Social Sciences)
+#   "Science Campus" = 자연계캠퍼스 (Natural Sciences & Engineering)
+#   "Green Campus"   = 녹지캠퍼스 (medical area, Anam Hospital)
+# English names are keys used by the program. Korean display names are in
+# translations.py (NAMES_KO) and must contain every name used here.
+# "Other / not sure" lets users post when they don't know the building name.
+OTHER_BUILDING = "Other / not sure"
+
 PLACES: Dict[str, List[str]] = {
-    "Science Campus": ["Physics Building", "Chemistry Building", "Biology Building", "Science Library"],
-    "Main Campus": ["Library", "Cafeteria", "Admin Building", "Sports Hall"],
+    "Main Campus": [
+        "Main Hall",
+        "Central Library",
+        "Graduate School Library",
+        "SK Future Hall",
+        "Centennial Memorial Samsung Hall",
+        "Woodang Hall",
+        "Inchon Memorial Hall",
+        "Student Union",
+        "4.18 Memorial Hall",
+        "Main Auditorium",
+        "Tiger Plaza",
+        "Media Hall",
+        "International Studies Hall",
+        "Sangnam Hall of Politics and Economics",
+        "West Building",
+        "KUBS Main Building",
+        "LG-POSCO Hall",
+        "Hyundai Motor Hall",
+        "Law Building (Old)",
+        "Law Building (New)",
+        "CJ Law Building",
+        "Haesong Law Library",
+        "Alumni Hall",
+        "Lyceum",
+        "Dongwon Global Leadership Hall",
+        "Cheongsan-MK Culture Hall",
+        "Unchoo Woosun Education Hall",
+        "University Museum",
+        "Central Square",
+        "Democracy Square",
+        OTHER_BUILDING,
+    ],
+    "Science Campus": [
+        "Hana Square",
+        "Science Library",
+        "Asan Science Building",
+        "Hana Science Hall",
+        "New Engineering Hall",
+        "Woojung Information Building",
+        "Future Convergence Technology Hall",
+        "Life Sciences Building East",
+        "Life Sciences Building West",
+        "Basic Science Hall",
+        "CJ Food Safety Hall",
+        "Industry-Academia Hall",
+        "Jung Un-oh IT Hall",
+        "Medihill Earth and Environment Hall",
+        "Nobel Square",
+        OTHER_BUILDING,
+    ],
+    "Green Campus": [
+        "Anam Hospital",
+        "Hwajeong Gymnasium",
+        OTHER_BUILDING,
+    ],
 }
+
 
 # ---------------------------------------------------------------------------
 # 2. SETTINGS  -  all the numbers that control the scoring
