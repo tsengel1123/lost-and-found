@@ -2,6 +2,7 @@ import datetime as dt
 import json
 import os
 from functools import wraps
+from urllib.parse import urlparse
 
 from flask import (Flask, abort, flash, redirect, render_template,
                    request, session, url_for)
@@ -9,11 +10,17 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from main import load_posts, next_id, save_posts
 from matching import CATEGORIES, DEFAULT_SETTINGS, PLACES, Post, find_matches
+from translations import t, tc
 
 app = Flask(__name__)
 app.secret_key = "change-this-to-a-long-random-string"
 
 USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+
+
+@app.context_processor
+def inject_translation_helpers():
+    return {"t": t, "tc": tc}
 
 
 def load_users():
@@ -28,14 +35,32 @@ def save_users(users):
         json.dump(users, file, indent=2)
 
 
+def reset_session():
+    """Clear the login but keep the chosen language."""
+    lang = session.get("lang")
+    session.clear()
+    if lang:
+        session["lang"] = lang
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user_email" not in session:
-            flash("Please log in first.")
+            flash(t("flash_login_first"))
             return redirect(url_for("login"))
         return view(*args, **kwargs)
     return wrapped
+
+
+@app.route("/lang/<code>")
+def set_language(code):
+    if code in ("en", "ko"):
+        session["lang"] = code
+    ref = request.referrer
+    if ref and urlparse(ref).netloc == request.host:
+        return redirect(ref)
+    return redirect(url_for("index"))
 
 
 @app.route("/")
@@ -52,14 +77,14 @@ def signup():
         password = request.form["password"]
         users = load_users()
         if not name or "@" not in email or len(password) < 6:
-            flash("Enter a name, a valid email, and a password of 6+ characters.")
+            flash(t("flash_signup_invalid"))
         elif email in users:
-            flash("That email is already registered.")
+            flash(t("flash_email_taken"))
         else:
             users[email] = {"name": name,
                             "password_hash": generate_password_hash(password)}
             save_users(users)
-            flash("Account created. Please log in.")
+            flash(t("flash_account_created"))
             return redirect(url_for("login"))
     return render_template("signup.html")
 
@@ -71,17 +96,17 @@ def login():
         password = request.form["password"]
         user = load_users().get(email)
         if user and check_password_hash(user["password_hash"], password):
-            session.clear()
+            reset_session()
             session["user_email"] = email
             session["user_name"] = user["name"]
             return redirect(url_for("index"))
-        flash("Wrong email or password.")
+        flash(t("flash_wrong_login"))
     return render_template("login.html")
 
 
 @app.route("/logout")
 def logout():
-    session.clear()
+    reset_session()
     return redirect(url_for("index"))
 
 
@@ -102,7 +127,7 @@ def post():
         if (kind not in ("lost", "found") or category not in CATEGORIES
                 or building not in PLACES.get(campus, [])
                 or date is None or date > today):
-            flash("Please fill in the form correctly.")
+            flash(t("flash_form_invalid"))
         else:
             new_post = Post(kind, category, campus, building, date,
                             f.get("details", "").strip(), session["user_email"])
@@ -132,3 +157,11 @@ def results(post_id):
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+
+          
+
+
+
+
