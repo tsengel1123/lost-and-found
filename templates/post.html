@@ -1,38 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Post an item</h2>
+<h2>{{ t('post_title') }}</h2>
 <form method="post" class="col-md-6">
 
-  <label class="form-label">Did you lose it or find it?</label>
+  <label class="form-label">{{ t('q_type') }}</label>
   <select name="type" class="form-select mb-3">
-    <option value="lost">I lost something</option>
-    <option value="found">I found something</option>
+    <option value="lost">{{ t('opt_lost') }}</option>
+    <option value="found">{{ t('opt_found') }}</option>
   </select>
 
-  <label class="form-label">What type of item?</label>
+  <label class="form-label">{{ t('q_category') }}</label>
   <select name="category" class="form-select mb-3">
-    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+    {% for c in categories %}<option value="{{ c }}">{{ tc(c) }}</option>{% endfor %}
   </select>
 
-  <label class="form-label">Location</label>
+  <label class="form-label">{{ t('q_location') }}</label>
   <select name="place" class="form-select mb-3">
     {% for campus, buildings in places.items() %}
-      <optgroup label="{{ campus }}">
+      <optgroup label="{{ tc(campus) }}">
         {% for b in buildings %}
-          <option value="{{ campus }}|{{ b }}">{{ b }}</option>
+          <option value="{{ campus }}|{{ b }}">{{ tc(b) }}</option>
         {% endfor %}
       </optgroup>
     {% endfor %}
   </select>
 
-  <label class="form-label">Date</label>
+  <label class="form-label">{{ t('q_date') }}</label>
   <input type="date" name="date" class="form-control mb-3"
          max="{{ today }}" value="{{ today }}" required>
 
-  <label class="form-label">Details (color, brand, marks)</label>
+  <label class="form-label">{{ t('q_details') }}</label>
   <textarea name="details" class="form-control mb-3"
-            placeholder="Example: black case, small scratch on the back"></textarea>
+            placeholder="{{ t('details_placeholder') }}"></textarea>
 
-  <button class="btn btn-success">Submit</button>
+  <button class="btn btn-primary">{{ t('submit') }}</button>
 </form>
 {% endblock %}
