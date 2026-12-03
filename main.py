@@ -11,6 +11,7 @@ shows the points. Matches at or above the threshold trigger a notification.
 import datetime as dt
 import json
 import os
+import threading
 
 from matching import (
     CATEGORIES,
@@ -25,6 +26,9 @@ from matching import (
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posts.json")
 SETTINGS = DEFAULT_SETTINGS
+
+# Used by the website so two people saving at the same moment cannot overwrite each other.
+DATA_LOCK = threading.Lock()
 
 
 # ---------------------------------------------------------------------------
@@ -43,8 +47,12 @@ def load_posts():
 
 
 def save_posts(posts):
-    with open(DATA_FILE, "w", encoding="utf-8") as file:
+    # Write to a temporary file first, then swap it in. If the server stops in the
+    # middle of saving, the old posts.json is still intact (never half-written).
+    temp_file = DATA_FILE + ".tmp"
+    with open(temp_file, "w", encoding="utf-8") as file:
         json.dump([post.to_dict() for post in posts], file, indent=2)
+    os.replace(temp_file, DATA_FILE)
 
 
 def next_id(posts):
