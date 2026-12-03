@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  #messages { height: 55vh; overflow-y: auto; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: .5rem; padding: .75rem; }
+  .msg-row { display: flex; margin-bottom: .5rem; }
+  .msg-row.mine { justify-content: flex-end; }
+  .bubble { max-width: 75%; padding: .4rem .75rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mine .bubble { background: #8B0029; color: #fff; border-bottom-right-radius: .25rem; }
+  .theirs .bubble { background: #fff; border: 1px solid #dee2e6; border-bottom-left-radius: .25rem; }
+  .meta { font-size: .72rem; opacity: .75; }
+</style>
+
+<a href="/messages" class="small">{{ t('chat_back') }}</a>
+<h2 class="h4 mt-2">{{ t('chat_with', name=other_name) }}</h2>
+{% if post %}
+  <p class="text-muted">
+    {{ t('chat_about') }}
+    <span class="badge bg-{{ 'danger' if post.type == 'lost' else 'success' }}">{{ t(post.type) }}</span>
+    {{ tc(post.category) }} · {{ tc(post.building) }} · {{ post.date }}
+  </p>
+{% endif %}
+
+<div id="messages" data-count="{{ chat.messages|length }}" data-poll-url="{{ url_for('chat_poll', chat_id=chat.id) }}">
+  {% for m in chat.messages %}
+    {% set mine = m.sender == me %}
+    <div class="msg-row {{ 'mine' if mine else 'theirs' }}"><div class="bubble">
+      <div class="meta">{{ t('chat_you') if mine else other_name }} · {{ m.time|kst }}</div>
+      {{ m.text }}
+    </div></div>
+  {% else %}
+    <p id="empty" class="text-muted">{{ t('chat_none_yet') }}</p>
+  {% endfor %}
+</div>
+
+<form method="post" action="{{ url_for('chat_send', chat_id=chat.id) }}" class="d-flex gap-2 mt-2">
+  <input name="text" class="form-control" maxlength="{{ max_length }}" placeholder="{{ t('chat_placeholder') }}" autocomplete="off" required autofocus>
+  <button class="btn btn-primary" type="submit">{{ t('chat_send') }}</button>
+</form>
+<div class="text-muted small mt-2">{{ t('chat_privacy') }}</div>
+
+<script>
+  // Every few seconds, ask the server for new messages and add them to the page.
+  (function () {
+    var box = document.getElementById("messages");
+    var count = Number(box.dataset.count);
+    box.scrollTop = box.scrollHeight;
+
+    function addMessage(m) {
+      var row = document.createElement("div");
+      row.className = "msg-row " + (m.mine ? "mine" : "theirs");
+      var bubble = document.createElement("div");
+      bubble.className = "bubble";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = m.name + " \u00b7 " + m.time;       // textContent = safe, no HTML injection
+      bubble.appendChild(meta);
+      bubble.appendChild(document.createTextNode(m.text));
+      row.appendChild(bubble);
+      box.appendChild(row);
+    }
+
+    function poll() {
+      if (document.hidden) return;                            // don't ask while the tab is in the background
+      fetch(box.dataset.pollUrl + "?after=" + count)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.messages.length) return;
+          var empty = document.getElementById("empty");
+          if (empty) empty.remove();
+          data.messages.forEach(addMessage);
+          count = data.count;
+          box.scrollTop = box.scrollHeight;
+        })
+        .catch(function () {});
+    }
+    setInterval(poll, 4000);
+  })();
+</script>
+{% endblock %}
