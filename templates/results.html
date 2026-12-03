@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('results_saved') }}</h2>
+<p>{{ t(post.type) }}: {{ tc(post.category) }} · {{ tc(post.building) }} · {{ post.date }}</p>
+
+{% if matches %}
+  <h4>{{ t('results_heading', threshold=threshold|int) }}</h4>
+  <p class="text-muted small">{{ t('chat_privacy') }}</p>
+  {% for m in matches %}
+    <div class="card mb-2"><div class="card-body">
+      <strong>{{ t('score', score="%.1f"|format(m.result.total)) }}</strong>
+      <div>{{ t(m.post.type) }}: {{ tc(m.post.category) }} · {{ tc(m.post.building) }} · {{ m.post.date }}</div>
+      <div>{{ m.post.details }}</div>
+      <form method="post" action="{{ url_for('chat_start', post_id=m.post.id) }}" class="mt-2">
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('chat_button') }}</button>
+      </form>
+    </div></div>
+  {% endfor %}
+{% else %}
+  <p>{{ t('no_matches') }}</p>
+{% endif %}
+<a href="/" class="btn btn-outline-primary">{{ t('back_all') }}</a>
+{% endblock %}
