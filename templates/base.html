@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{ 'ko' if session.get('lang') == 'ko' else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ t('site_title') }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .btn-primary {
+      --bs-btn-bg: #8B0029; --bs-btn-border-color: #8B0029;
+      --bs-btn-hover-bg: #6d0020; --bs-btn-hover-border-color: #6d0020;
+      --bs-btn-active-bg: #6d0020; --bs-btn-active-border-color: #6d0020;
+    }
+    .btn-outline-primary {
+      --bs-btn-color: #8B0029; --bs-btn-border-color: #8B0029;
+      --bs-btn-hover-bg: #8B0029; --bs-btn-hover-border-color: #8B0029;
+      --bs-btn-active-bg: #8B0029; --bs-btn-active-border-color: #8B0029;
+    }
+    h1 a { color: #8B0029; }
+  </style>
+</head>
+<body class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3"><a href="/" class="text-decoration-none">{{ t('site_title') }}</a></h1>
+    <div>
+      <a href="/lang/en" class="btn btn-link btn-sm text-decoration-none">EN</a>
+      <a href="/lang/ko" class="btn btn-link btn-sm text-decoration-none">한국어</a>
+      {% if session.user_email %}
+        <span class="me-2">{{ t('hi', name=session.user_name) }}</span>
+        <a href="/post" class="btn btn-primary btn-sm">{{ t('post_item') }}</a>
+        {% set unread = unread_messages() %}
+        <a href="/messages" class="btn btn-outline-primary btn-sm">{{ t('nav_messages') }}{% if unread %} <span class="badge bg-danger">{{ unread }}</span>{% endif %}</a>
+        <a href="/logout" class="btn btn-outline-secondary btn-sm">{{ t('log_out') }}</a>
+      {% else %}
+        <a href="/login" class="btn btn-outline-primary btn-sm">{{ t('log_in') }}</a>
+        <a href="/signup" class="btn btn-primary btn-sm">{{ t('sign_up') }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}
+      <div class="alert alert-info">{{ m }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="text-muted small mt-5">
+    {{ t('footer') }}
+  </footer>
+</body>
+</html>
