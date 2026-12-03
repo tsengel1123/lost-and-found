@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('login_title') }}</h2>
+<form method="post" class="col-md-5">
+  <input type="email" name="email" class="form-control mb-2" placeholder="{{ t('email') }}" required>
+  <input type="password" name="password" class="form-control mb-2" placeholder="{{ t('password') }}" required>
+  <button class="btn btn-primary">{{ t('log_in') }}</button>
+</form>
+{% endblock %}
