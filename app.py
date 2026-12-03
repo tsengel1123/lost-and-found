@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import os
+import threading
 from functools import wraps
 from urllib.parse import urlparse
 
@@ -16,6 +17,7 @@ app = Flask(__name__)
 app.secret_key = "change-this-to-a-long-random-string"
 
 USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+DATA_LOCK = threading.Lock()  # makes simultaneous requests take turns when saving
 
 
 @app.context_processor
@@ -75,17 +77,18 @@ def signup():
         name = request.form["name"].strip()
         email = request.form["email"].strip().lower()
         password = request.form["password"]
-        users = load_users()
-        if not name or "@" not in email or len(password) < 6:
-            flash(t("flash_signup_invalid"))
-        elif email in users:
-            flash(t("flash_email_taken"))
-        else:
-            users[email] = {"name": name,
-                            "password_hash": generate_password_hash(password)}
-            save_users(users)
-            flash(t("flash_account_created"))
-            return redirect(url_for("login"))
+        with DATA_LOCK:
+            users = load_users()
+            if not name or "@" not in email or len(password) < 6:
+                flash(t("flash_signup_invalid"))
+            elif email in users:
+                flash(t("flash_email_taken"))
+            else:
+                users[email] = {"name": name,
+                                "password_hash": generate_password_hash(password)}
+                save_users(users)
+                flash(t("flash_account_created"))
+                return redirect(url_for("login"))
     return render_template("signup.html")
 
 
@@ -131,10 +134,11 @@ def post():
         else:
             new_post = Post(kind, category, campus, building, date,
                             f.get("details", "").strip(), session["user_email"])
-            posts = load_posts()
-            new_post.id = next_id(posts)
-            posts.append(new_post)
-            save_posts(posts)
+            with DATA_LOCK:
+                posts = load_posts()
+                new_post.id = next_id(posts)
+                posts.append(new_post)
+                save_posts(posts)
             return redirect(url_for("results", post_id=new_post.id))
 
     return render_template("post.html", categories=CATEGORIES,
@@ -160,7 +164,10 @@ if __name__ == "__main__":
 
 
 
-          
+
+
+
+
 
 
 
