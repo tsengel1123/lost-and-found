@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+{% for p in posts %}
+  {% set m = scores.get(p.id) %}
+  {% set mine = email and p.contact == email %}
+  <div class="card mb-2"><div class="card-body">
+    <span class="badge bg-{{ 'danger' if p.type == 'lost' else 'success' }}">{{ t(p.type) }}</span>
+    <strong>{{ tc(p.category) }}</strong>
+    {% if mine %}<span class="badge bg-secondary">{{ t('feed_yours') }}</span>{% endif %}
+    <div class="text-muted">{{ tc(p.building) }} ({{ tc(p.campus) }}) · {{ p.date }}</div>
+    <div>{{ p.details }}</div>
+
+    {# ---- match score at the bottom of the post ---- #}
+    <hr class="my-2">
+    {% if not email %}
+      <div class="small text-muted">{{ t('feed_login') }}</div>
+    {% elif m %}
+      {% set r = m.result %}
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small">{{ t('feed_score_mine' if mine else 'feed_score_other') }}</span>
+        <span>
+          {% if r.is_match %}<span class="badge bg-success">{{ t('feed_possible') }}</span>{% endif %}
+          <strong>{{ "%.1f"|format(r.total) }} / 100</strong>
+        </span>
+      </div>
+      <div class="progress my-1" style="height:6px">
+        <div class="progress-bar {{ 'bg-success' if r.is_match else 'bg-secondary' }}" style="width: {{ r.total }}%"></div>
+      </div>
+      {% if r.total > 0 %}
+        <div class="small text-muted">
+          {{ t('pts_date') }} {{ "%.1f"|format(r.date_points) }}/{{ "%g"|format(settings.points_date) }} ·
+          {{ t('pts_place') }} {{ "%.1f"|format(r.place_points) }}/{{ "%g"|format(settings.points_place) }} ·
+          {{ t('pts_type') }} {{ "%.1f"|format(r.category_points) }}/{{ "%g"|format(settings.points_category) }} ·
+          {{ t('pts_details') }} {{ "%.1f"|format(r.details_points) }}/{{ "%g"|format(settings.points_details) }}
+        </div>
+        <div class="small text-muted">{{ t('feed_closest', item=tc(m.post.category) ~ ' · ' ~ tc(m.post.building)) }}</div>
+      {% else %}
+        <div class="small text-muted">{{ t('feed_no_match') }}</div>
+      {% endif %}
+    {% else %}
+      <div class="small text-muted">{{ t('feed_mine_none') if mine else t('feed_need_post') }}</div>
+    {% endif %}
+
+    {# ---- chat button: message the owner without sharing emails ---- #}
+    {% if email and not mine %}
+      <form method="post" action="{{ url_for('chat_start', post_id=p.id) }}" class="mt-2">
+        <button type="submit" class="btn btn-outline-primary btn-sm">{{ t('chat_button') }}</button>
+      </form>
+    {% endif %}
+  </div></div>
+{% else %}
+  <p>{{ t('no_posts') }}</p>
+{% endfor %}
+{% endblock %}
