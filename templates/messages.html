@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('messages_title') }}</h2>
+{% for r in rows %}
+  <a href="{{ url_for('chat_view', chat_id=r.chat.id) }}" class="card mb-2 text-decoration-none text-reset">
+    <div class="card-body d-flex justify-content-between">
+      <div>
+        <strong>{{ r.other }}</strong>
+        {% if r.post %}
+          <span class="text-muted small">· {{ t(r.post.type) }}: {{ tc(r.post.category) }} · {{ tc(r.post.building) }}</span>
+        {% endif %}
+        <div class="text-muted small">
+          {% if r.last %}
+            {% if r.last.sender == me %}{{ t('chat_you') }}: {% endif %}{{ r.last.text[:60] }}{% if r.last.text|length > 60 %}…{% endif %}
+          {% else %}
+            {{ t('chat_none_yet') }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="text-end">
+        {% if r.unread %}<span class="badge bg-danger">{{ r.unread }}</span>{% endif %}
+        <div class="small text-muted">{{ r.last.time|kst if r.last else '' }}</div>
+      </div>
+    </div>
+  </a>
+{% else %}
+  <p>{{ t('messages_empty') }}</p>
+{% endfor %}
+{% endblock %}
