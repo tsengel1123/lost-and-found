@@ -2,11 +2,32 @@
 
 A website where students post lost or found items. The program compares every
 lost post with every found post and gives each pair a **match score from 0 to 100**.
-Scores are shown at the bottom of each post in the feed, and on the results page
-after posting. Users contact each other through a **private chat**, so nobody's
-email address is ever shown.
+Scores are shown at the bottom of each post in the feed. Users contact each other
+through a **private chat**, so nobody's email address is ever shown.
 
 Student project. Not an official Korea University service.
+
+- **Live website:** <<ADD THE PYTHONANYWHERE ADDRESS, e.g. https://USERNAME.pythonanywhere.com>>
+- **Team:** <<ADD NAMES>>
+- **Course:** <<ADD COURSE NAME AND SEMESTER>>
+
+## Screenshots
+
+| Feed with match scores | Chat |
+|---|---|
+| ![Feed](docs/screenshots/01-feed.png) | ![Chat](docs/screenshots/04-chat.png) |
+
+More screenshots are listed in [`docs/screenshots/README.md`](docs/screenshots/README.md).
+
+## Features
+
+- Sign up and log in (passwords are stored hashed)
+- Post lost or found items: type, category, campus and building, date, details
+- Automatic **match score** between lost and found posts (see below)
+- Feed that shows the score on every post
+- **Private chat** with the owner of a post, with unread-message notifications
+- English and Korean interface, Korea University campus and building list
+- Automatic tests (55 tests) and demo data
 
 ## How the score works
 
@@ -19,52 +40,91 @@ Student project. Not an official Korea University service.
 
 A pair never matches if the item was found **before** it was lost, the posts are
 more than 7 days apart, or the item types are unrelated. A score of **65 or more**
-is a "possible match". All numbers are in `Settings` in `matching.py`.
+is a "possible match". Full explanation with an example: [`docs/SCORING.md`](docs/SCORING.md).
 
-## Files
-
-| File | What it does |
-|---|---|
-| `app.py` | The website (Flask): signup, login, post form, feed, results |
-| `matching.py` | The scoring engine, plus the categories and the campus/building list |
-| `chat.py` | The chat: conversations, messages, unread counts (saved in `instance/chats.json`) |
-| `main.py` | Saves posts to `posts.json`; also a text-based version of the program |
-| `translations.py` | English and Korean text, and Korean building names |
-| `templates/` | The web pages (HTML) |
-| `test_matching.py`, `test_feed.py`, `test_deploy.py`, `test_chat.py` | Automatic tests |
-| `requirements.txt` | Python packages needed (Flask) |
-
-## Run it on your computer
-
-You need Python 3.9 or newer. In a terminal inside this folder:
+## Project structure
 
 ```
-py -m pip install -r requirements.txt     (Windows; use python3 / pip3 on Mac)
-py -m unittest -v                         (run the tests, should end with OK)
-py app.py                                 (start the website)
+lost-and-found/
+├── app.py              the website (Flask): signup, login, post form, feed, results, chat pages
+├── matching.py         the scoring engine, plus the categories and the campus/building list
+├── chat.py             chat logic: conversations, messages, unread counts
+├── main.py             saves posts to posts.json; also a text-based version of the program
+├── translations.py     English and Korean text, and Korean building names
+├── load_sample_data.py fills the site with demo posts and users
+├── requirements.txt    Python packages needed
+├── templates/          the web pages (HTML)
+├── sample_data/        demo posts and users
+├── docs/               scoring explanation, user guide, screenshots
+└── test_*.py           automatic tests
 ```
 
-Open http://127.0.0.1:5000. To try matching, open a normal and a private browser
-window, sign up two users, post a lost item with one and a found item with the other.
+## Installation
 
-Posts and users are saved in `posts.json` and `users.json` on your computer
-(ignored by Git). If you change the building list, delete the old `posts.json`.
+You need **Python 3.9 or newer**. In a terminal inside the project folder:
 
-## Chat
+```
+py -m pip install -r requirements.txt        (Windows)
+python3 -m pip install -r requirements.txt   (Mac / Linux)
+```
 
-Under every post by someone else there is a **Message owner** button (also on the
-results page). It opens a private conversation between you and the post's owner.
-Only the two people can read it, only names are shown (never emails), your messages
-appear on the right and theirs on the left, and new messages appear without
-reloading. The **Messages** link in the menu shows a red number for unread messages.
-Chats are stored in `instance/chats.json`, which Git ignores.
+The only dependency is **Flask** (see `requirements.txt`).
+
+## Running the application
+
+```
+py app.py            (Windows; use python3 on Mac / Linux)
+```
+
+Open **http://127.0.0.1:5000** in your browser. Stop the site with Ctrl+C.
+
+### Try it with the demo data
+
+```
+py load_sample_data.py
+py app.py
+```
+
+Log in with `ana@korea.ac.kr`, `cem@korea.ac.kr`, `dan@korea.ac.kr` or
+`eun@korea.ac.kr` (password for all: `demo1234`). The feed shows 11 sample posts with
+4 matching pairs. To see the chat, open a private browser window, log in as a second
+user and click **Message owner** under a post.
+
+The loader refuses to overwrite existing data; use `py load_sample_data.py --force`
+to replace your `posts.json` and `users.json`.
+
+### Try it from scratch
+
+Sign up two users (one normal and one private browser window), post a lost item with
+one and a found item with the other (same type, building and date), then look at the
+feed and the results page.
+
+## Running the tests
+
+```
+py -m unittest -v
+```
+
+It should end with `OK` (55 tests: scoring rules, feed, chat, privacy, deployment
+settings and sample data).
+
+### Text-based version
+
+`py main.py` runs the same matching in the terminal: it asks questions and prints
+the points. It uses the same `matching.py`.
+
+## Data and privacy
+
+- Posts and users are saved in `posts.json` and `users.json`; chats and the secret
+  key are in `instance/`. All of these are ignored by Git and never uploaded.
+- Emails are never shown; chats show only names.
 
 ## Buildings
 
 The campuses and buildings are `PLACES` in `matching.py`. The Korean names are
 `NAMES_KO` in `translations.py`. Every building must be in both (a test checks it).
-The names come from public campus guides and wiki pages, not an official list:
-compare them with the official campus map and fix or add buildings when needed.
+The names come from public campus guides and wiki pages, not an official list.
+If you change the list, delete the old `posts.json`.
 
 ## Putting it online (PythonAnywhere, free)
 
@@ -72,9 +132,9 @@ compare them with the official campus map and fix or add buildings when needed.
 2. In a Bash console: `git clone <this repo> lost-and-found`, then
    `cd lost-and-found`, `python3 -m venv .venv`, `source .venv/bin/activate`,
    `pip install -r requirements.txt`.
-3. Web tab -> Add a new web app -> **Manual configuration** (same Python version).
-   Set Source code and Working directory to `/home/USERNAME/lost-and-found` and
-   Virtualenv to `/home/USERNAME/lost-and-found/.venv`.
+3. Web tab -> Add a new web app -> **Manual configuration** (same Python version as
+   the virtualenv). Set Source code and Working directory to
+   `/home/USERNAME/lost-and-found` and Virtualenv to `/home/USERNAME/lost-and-found/.venv`.
 4. Replace the WSGI file contents with:
 
    ```python
@@ -88,12 +148,12 @@ compare them with the official campus map and fix or add buildings when needed.
 5. Click **Reload**. To update later: `git pull` in a console, then Reload.
    Free web apps must be extended once a month on the Web tab.
 
-The secret key is created automatically in `instance/secret_key.txt` (never in Git),
-or set the `SECRET_KEY` environment variable.
+The secret key is created automatically in `instance/secret_key.txt`, or set the
+`SECRET_KEY` environment variable.
 
 ## Known limits / next steps
 
 - Posts are stored in JSON files: fine for a pilot, replace with a database for scale.
 - Sign-up does not verify email addresses and login attempts are not rate-limited.
-- Chat has no spam limits, blocking or reporting yet, and new messages are checked every 4 seconds (no instant push).
-- Planned: notifications (email or push) for new matches and messages.
+- Chat has no blocking or reporting yet, and new messages are checked every 4 seconds.
+- Planned: email or push notifications for new matches and messages.
