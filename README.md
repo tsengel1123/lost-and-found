@@ -7,7 +7,7 @@ through a **private chat**, so nobody's email address is ever shown.
 
 Student project. Not an official Korea University service.
 
-- **Live website:** <<ADD THE PYTHONANYWHERE ADDRESS, e.g. https://michidmaa.pythonanywhere.com>>
+- **Live website:** ADD THE PYTHONANYWHERE ADDRESS, e.g. https://michidmaa.pythonanywhere.com
 - **Team:** <<Lost and found>>
 - **Course:** <<Computer Programming II>>
 
